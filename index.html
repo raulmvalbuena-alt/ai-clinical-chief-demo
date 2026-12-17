@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a4a">
+<title>AI Clinical Chief · Demo operativa de Urgencias</title>
+<meta name="claude:search" content="Demo para móvil de un agente de IA que ayuda al jefe de un servicio de urgencias en la operativa diaria. Tres pestañas: Decisiones (propuestas del agente y partes del día), Servicio (estado en vivo por bloques del circuito y sus pacientes) e Indicadores. Simula un día completo con datos ficticios. Estilo de app clínica sobria: fondo claro, cabecera azul marino y acento turquesa; rojo, ámbar y verde solo marcan el estado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231b8f90%22/%3E%3Cpath%20d%3D%22M22.6%209.4A9.3%209.3%200%201%200%2022.6%2022.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M7.5%2016h4.2l2.1-4.2%203.2%208.4%202.1-4.2h3.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2225.2%22%20cy%3D%2216%22%20r%3D%222.3%22%20fill%3D%22%238ff0e4%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6ebf1,#070d17);--app:light-dark(#f4f6f9,#0f1724);--panel:light-dark(#ffffff,#172233);--ink:light-dark(#14233a,#e6edf5);--mute:light-dark(#5d6b7e,#93a3b8);--line:light-dark(#e1e7ee,#26344a);--navy:#0f2a4a;--brand:light-dark(#0b7f80,#2bb3b1);--red:light-dark(#c8312a,#ef5b50);--amb:light-dark(#b86e00,#e6a23c);--grn:light-dark(#1e8a5a,#45bf86);--dark:#0f2a4a;--code:light-dark(#6b3fa0,#b08ae6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Inter,sans-serif;font-weight:600;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.phone{height:100dvh;display:flex;flex-direction:column;background:var(--app);max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+@media(min-width:760px) and (min-height:760px){
+ body{display:grid;place-items:center;overflow:auto}
+ .phone{height:min(880px,calc(100vh - 40px));width:410px;border:10px solid #0f1724;border-radius:44px;box-shadow:0 30px 70px rgba(15,42,74,.28)}
+}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+<style>
+.hd{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:34px;height:34px;flex:none}.logo svg{width:100%;height:100%;display:block}
+.brand b{display:block;font:600 15px/1.2 Inter}
+.brand small,.now small{display:block;font-size:12px;color:#a9b9cc;line-height:1.3}
+.now{text-align:right}
+.now #clock{font:600 18px/1.2 Inter;font-variant-numeric:tabular-nums}
+#sat{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:9px;font:600 11px/1.5 Inter;color:#fff;background:rgba(255,255,255,.16)}
+.db{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dtag{font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 6px;flex:none}
+.play{width:34px;height:34px;border-radius:50%;background:var(--brand);display:grid;place-items:center;flex:none}
+.play svg{width:14px;height:14px;fill:#fff}
+.db input[type=range]{flex:1;accent-color:var(--brand);height:28px;margin:0}
+.chip{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:14px;padding:0 9px;min-height:30px}
+.chip.on{border-color:var(--brand);color:var(--brand);font-weight:600}
+.chip.ic{display:grid;place-items:center;width:34px;padding:0}.chip.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chip.ic .x{display:none}.chip.ic:not(.on) .w{display:none}.chip.ic:not(.on) .x{display:block}
+</style>
+<header class="hd">
+ <div class="brand"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b8f90"/><path d="M22.6 9.4A9.3 9.3 0 1 0 22.6 22.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 16h4.2l2.1-4.2 3.2 8.4 2.1-4.2h3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.2" cy="16" r="2.3" fill="#8ff0e4"/></svg></span><span><b>AI Clinical Chief</b><small>Urgencias · HQS del Vallès</small></span></div>
+ <div class="now"><span id="clock">08:00</span><small><span id="sat">Nivel 0</span></small></div>
+</header>
+<div class="db" aria-label="Controles de la demo">
+ <span class="dtag" title="Modo demo con datos ficticios">Demo</span>
+ <button class="play" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z"/></svg></button>
+ <input type="range" id="slider" min="480" max="1439" value="480" aria-label="Hora del día simulado">
+ <button class="chip" id="speed">×1</button>
+ <button class="chip ic on" id="snd" aria-pressed="true" aria-label="Sonido de alertas"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+ <button class="chip" id="reset" aria-label="Reiniciar el día">↺</button>
+</div>
+<style>
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 24px}
+.view{display:none}.view.on{display:block}
+.sec{font:600 12px Inter;color:var(--mute);margin:16px 2px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.sec:first-child{margin-top:0}
+.card{background:var(--panel);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.empty{color:var(--mute);font-size:13px;text-align:center;padding:14px 8px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chips span{font-size:12px;border-radius:10px;padding:2px 8px;background:var(--app);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.chips .r{background:color-mix(in srgb,var(--red) 12%,var(--panel));color:var(--red);font-weight:600}
+.chips .k{background:var(--navy);color:#fff;font-weight:600}
+.grid8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.g8{border-radius:8px;padding:7px 4px 6px;text-align:center;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--grn);min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.g8 .gl{font-size:11px;line-height:1.15;color:var(--mute)}
+.g8 b{font:700 21px/1 Inter;font-variant-numeric:tabular-nums}
+.g8 .gs{font-size:10px;color:var(--mute)}
+.g8.a{border-top-color:var(--amb)}.g8.a b{color:var(--amb)}
+.g8.r{border-top-color:var(--red);background:color-mix(in srgb,var(--red) 6%,var(--panel))}.g8.r b{color:var(--red)}
+.g8.n{border-top-color:#9aa6b5}.g8.n b{color:var(--mute)}
+.g8.g b{color:var(--ink)}
+.g8.sel{outline:2px solid var(--brand);outline-offset:1px}
+.key{font-size:11px;color:var(--mute);margin:6px 2px 0}
+</style>
+<main class="scr" id="scr">
+
+<style>
+.parte .h{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:6px}
+.parte .h b{color:var(--ink);font:600 15px Inter}
+.pn{font-size:12px;color:var(--mute);margin:8px 0 0}
+.pn b{color:var(--ink);font-weight:600}
+.pk{background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-left:3px solid var(--brand)}
+.pk .h{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute)}.pk .h .ag{display:flex;gap:6px;align-items:center}.pk .h .ag svg{width:16px;height:16px;display:block}
+.pk h3{font-size:15px;margin:2px 0 2px}
+.pk .sm{font-size:13px;color:var(--mute);margin:0 0 8px;line-height:1.35}
+.pk .det{display:none;font-size:13px;margin-bottom:8px}
+.pk.open .det{display:block}
+.pk .det p,.pk .det li{margin:0 0 4px}.pk .det ul{margin:0 0 4px;padding-left:16px}
+.draft{background:var(--app);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0 0}
+.draft b{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.acts{display:flex;gap:6px}
+.acts button{min-height:40px;border-radius:10px;font-weight:600;font-size:14px;padding:0 12px}
+.acts .yes{background:var(--brand);color:#fff;flex:1}
+.acts .no,.acts .mo{border:1px solid var(--line);color:var(--mute)}
+.calm{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);background:var(--panel);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.calm i{width:9px;height:9px;border-radius:50%;background:var(--grn);flex:none}
+.tl{background:var(--panel);border-radius:10px;margin-bottom:5px;border:1px solid var(--line)}
+.tl>.tg{display:grid;grid-template-columns:9px 40px 1fr auto 14px;gap:8px;align-items:center;width:100%;text-align:left;min-height:44px;padding:0 10px}
+.tl .td{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.tl.alert .td{background:var(--brand)}.tl.ok .td{background:var(--grn)}.tl.parte .td{background:var(--navy)}.tl.info .td{background:var(--amb)}.tl.code .td{background:var(--code)}
+.cd{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--code);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.cd.pend{background:color-mix(in srgb,var(--code) 7%,var(--panel))}
+.cd .h{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute)}
+.cp,.cp2{background:var(--code);color:#fff;font-weight:600;border-radius:9px;padding:1px 8px;font-size:11px}
+.cp2{font-size:10px;padding:1px 6px;margin-right:2px}
+.cd.dis{border-left-color:var(--line)}.cd.dis .cp{background:var(--mute)}
+.cd h3{font-size:15px;margin:6px 0 2px}
+.cd .sig{font-size:13px;margin:0 0 6px}
+.cst{font-size:12px;color:var(--mute);margin:0 0 6px}.cst b{color:var(--ink)}.cst.ok{color:var(--grn);font-weight:600}
+.hit{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.hit span{font-size:12px;border-radius:10px;padding:2px 8px;border:1px solid var(--line)}
+.hit .d{color:var(--grn)}.hit .l{color:var(--red);font-weight:600}.hit .p{color:var(--ink)}
+.cnote{font-size:11px;color:var(--mute);margin:-2px 2px 10px}
+.tl .tt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl .ti{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .ts{font-size:11px;font-weight:600}.tl .ts.y{color:var(--grn)}.tl .ts.n{color:var(--mute)}
+.tl i{font-style:normal;color:var(--mute);font-size:12px;transition:transform .2s}
+.tl.open i{transform:rotate(180deg)}
+.tl .more{display:none;padding:0 12px 10px 27px;font-size:13px}
+.tl.open .more{display:block}
+.tl .more p,.tl .more li{margin:0 0 4px}.tl .more ul{margin:0 0 4px;padding-left:16px}
+</style>
+<section class="view on" id="v-decisiones">
+ <div id="codes"></div>
+ <div class="sec"><span>Pendiente de tu decisión</span><span id="pendN"></span></div>
+ <div id="pending"></div>
+ <div class="sec"><span>Hoy</span></div>
+ <div id="timeline"></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--panel);border-radius:12px;padding:10px 12px;text-align:left}
+.tile b{display:block;font:700 28px/1.05 Inter;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--mute)}
+.tile.al b{color:var(--red)}
+#chart{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lv div{height:7px;border-radius:4px;background:var(--line)}
+.lvt{font-size:13px;margin:8px 0 0}
+</style>
+<section class="view" id="v-servicio">
+ <div class="tiles" id="tiles"></div>
+ <div class="card satc"><div class="sh"><b id="lvn">Nivel 0</b><span id="lvt"></span></div><div class="lv" id="lvbar"></div></div>
+ <div id="scodes"></div>
+ <div class="sec"><span>Dónde esperan los pacientes · en vivo</span></div>
+ <div id="cgrid"></div>
+ <p class="key">Número grande: pacientes fuera de umbral · "de N": cuántos esperan. Gris: enfermería, solo aviso. Toca un bloque para ver sus pacientes.</p>
+ <div id="bpanel"></div>
+ <details class="occ" id="occ"><summary>Llegadas y ocupación de hoy</summary>
+  <div class="card"><svg id="chart" role="img" aria-label="Llegadas por hora y pacientes presentes"></svg>
+  <div class="legend"><span><i style="background:var(--line)"></i>Llegadas/hora</span><span><i style="background:var(--brand)"></i>En el servicio</span></div></div>
+ </details>
+ <p class="note">Sin nombres: episodio y box, según la directriz corporativa. Umbrales validados el 16/12; los datos son ficticios.</p>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tile{background:var(--panel);border-radius:10px;padding:8px 6px;text-align:center;border:1px solid var(--line)}
+.tile b{display:block;font:700 22px/1.05 Inter;font-variant-numeric:tabular-nums}
+.tile span{font-size:10.5px;color:var(--mute);line-height:1.2;display:block}
+.tile.al b{color:var(--red)}
+.satc{margin-top:8px;padding:10px 12px}
+.sh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:12px;color:var(--mute)}
+.sh b{color:var(--ink);font:600 14px Inter}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lv div{height:6px;border-radius:3px;background:var(--line)}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 6px}
+.bh h3{font-size:16px;flex:none}
+.bh small{font-size:11px;color:var(--mute);text-align:right}
+.subs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.subs span{font-size:12px;border-radius:10px;padding:2px 8px;background:var(--panel);border:1px solid var(--line)}
+.subs span.r{background:color-mix(in srgb,var(--red) 12%,var(--panel));color:var(--red);font-weight:600}
+.pl{background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pt{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+.pt:last-child{border-bottom:0}
+.pt .id{font-size:13px;font-weight:600}
+.pt .id small{font-weight:400;color:var(--mute)}
+.pt .wh{font-size:12px;color:var(--mute);grid-column:1}
+.pt .tm{grid-row:1/3;grid-column:2;font:700 16px Inter;font-variant-numeric:tabular-nums;text-align:right}
+.pt .tm.r{color:var(--red)}
+.pt .x2{color:var(--red);font-weight:600}
+.note{font-size:11px;color:var(--mute);margin:10px 2px 0}
+#chart{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.occ{margin-top:12px}
+</style>
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sum div{background:var(--panel);border-radius:10px;padding:8px;text-align:center;border:1px solid var(--line)}
+.sum b{display:block;font:700 22px/1.1 Inter}
+.sum span{font-size:11px;color:var(--mute)}
+.sum .r b{color:var(--red)}.sum .a b{color:var(--amb)}.sum .g b{color:var(--grn)}
+.filters{display:flex;gap:6px;margin:10px 0 2px}
+.filters button{min-height:34px;border-radius:17px;padding:0 12px;background:var(--panel);font-size:13px;border:1px solid var(--line)}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kl{background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.kr{display:grid;grid-template-columns:9px 1fr auto;gap:2px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.kr:last-child{border-bottom:0}
+.kr .d{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.kr.g .d{background:var(--grn)}.kr.a .d{background:var(--amb)}.kr.r .d{background:var(--red)}
+.kr .l{font-size:13px;line-height:1.25}
+.kr .l em{font-style:normal;font-size:10px;border:1px solid var(--amb);color:var(--amb);border-radius:3px;padding:0 3px;margin-left:4px}
+.kr .v{font:700 15px Inter;font-variant-numeric:tabular-nums;text-align:right}
+.kr.r .v{color:var(--red)}
+.kr .x{grid-column:2/-1;display:none;font-size:11px;color:var(--mute)}
+.kr.open .x{display:block}
+.kr .x svg{width:100%;height:34px;display:block;margin-top:4px}
+</style>
+<section class="view" id="v-indicadores">
+ <div class="sum" id="ksum"></div>
+ <div class="filters" id="kF"></div>
+ <div id="kpis"></div>
+ <p class="note">Acumulado del día, agrupado por bloque del parte. Objetivo global: ningún paciente más de 2 h en Urgencias. "Nuevo": indicadores que se proponen añadir. NPS de las encuestas de ayer. Toca un indicador para ver su evolución.</p>
+</section>
+
+<style>
+details{margin-top:16px;font-size:13px}
+summary{color:var(--mute);min-height:40px;display:flex;align-items:center;cursor:pointer}
+details p{margin:0 0 6px}
+</style>
+<details id="how">
+ <summary>Cómo funciona esta simulación</summary>
+ <div class="card">
+  <p>Los pacientes ficticios llegan según la curva de un miércoles medio, con un pico de 11 a 14 h. Se fuerzan varias incidencias: retraso de laboratorio desde las 11:30, interconsultas lentas de Traumatología y Cirugía por la tarde, bloqueo de camas desde las 13:00 y cola en la sala de tratamiento de 17 a 20:30 h.</p>
+  <p>Línea clínica (fase 2): durante el día aparecen posibles Código Sepsis, Ictus e IAM. El agente solo sugiere valorar al médico responsable; la activación la decide el médico (en la simulación, uno de ellos se descarta). Si en 10 min nadie lo ha valorado, te llega para que lo recuerdes.</p>
+  <p>El parte sale a las 8, 15 y 22 h, y uno extra si la saturación llega al nivel 2. Si apruebas una propuesta, su efecto se aplica desde ese minuto y, una hora después, el agente mide el cambio.</p>
+ </div>
+</details>
+</main>
+
+<style>
+.toast{position:absolute;left:10px;right:10px;top:calc(108px + env(safe-area-inset-top));background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(15,42,74,.3);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.25s;z-index:5;border-left:4px solid #2bb3b1}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+.toast span{flex:1;font-size:13px}.toast .tlogo{flex:none;width:28px;height:28px}.toast .tlogo svg{width:100%;height:100%;display:block}
+.toast span b{display:block;font-size:14px}
+.toast button{background:#1b8f90;border-radius:9px;padding:0 12px;min-height:38px;font-weight:600}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mute);position:relative}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--brand);font-weight:600}
+nav button.on svg{stroke:var(--brand)}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:600 11px/18px Inter;padding:0 5px;display:none}
+.badge.on{display:block}
+</style>
+<div class="toast" id="toast" role="status"><span class="tlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b8f90"/><path d="M22.6 9.4A9.3 9.3 0 1 0 22.6 22.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 16h4.2l2.1-4.2 3.2 8.4 2.1-4.2h3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.2" cy="16" r="2.3" fill="#8ff0e4"/></svg></span><span id="toastT"></span><button id="toastB">Ver</button></div>
+<nav id="nav">
+ <button data-v="decisiones" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Decisiones<span class="badge" id="bAg"></span></button>
+ <button data-v="servicio"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/></svg>Servicio<span class="badge" id="bSt"></span></button>
+ <button data-v="indicadores"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Indicadores<span class="badge" id="bK"></span></button>
+</nav>
+</div>
+
+<script id="model">
+{
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LAMBDA=[3,2.5,2,1.5,1.5,1.5,2,4,8,10,11,12,12,11,9,8,8,9,10,10,9,7,5,4];
+const SURGE={11:5,12:5,13:3};
+const SPEC=['Traumatología','Cirugía general','Cardiología','Medicina Interna','Neurología','Ginecología'];
+const TTOT=['Vendaje','Medicación IV','Cura','Inyectable'];
+const base=[];
+{const r=rng(20261216);let id=401;
+ for(let m=0;m<1440;m++){const h=Math.floor(m/60);if(r()<(LAMBDA[h]+(SURGE[h]||0))/60){const u=[];for(let i=0;i<26;i++)u.push(r());base.push({id:'U-'+(id++),arr:m,u})}}}
+const arrs=base.map(b=>b.arr);
+const countArr=(a,b)=>arrs.filter(x=>x>=a&&x<b).length;
+const cap=(v,fix,lag,floor)=>fix!=null&&v>fix+lag?Math.min(v,Math.max(fix+lag,floor)):v;
+
+function build(S){
+ const P=[];
+ const L2=base.filter(b=>b.arr>=480&&b.arr<1320&&b.u[0]>=.01&&b.u[0]<.09),L3=base.filter(b=>b.arr>=600&&b.arr<1320&&b.u[0]>=.09&&b.u[0]<.44),CM={};
+ [['IAM',1],['SEPSIS',3,1],['ICTUS',5],['SEPSIS',7],['IAM',9]].forEach(([c,i,l])=>{if(L2[i])CM[L2[i].id]={c,l}});
+ if(L3[18])CM[L3[18].id]={c:'SEPSIS',fp:1};
+ for(const b of base){
+  const u=b.u,a=b.arr;
+  const lvl=u[0]<.01?1:u[0]<.09?2:u[0]<.44?3:u[0]<.89?4:5;
+  const load=Math.max(1,countArr(a-60,a)/9);
+  const ti=a+(3+8*u[3])*load*(a<480?.7:1);
+  const dig=lvl===5&&u[24]<.3;
+  const tests=!dig&&u[5]<(lvl<=3?.72:.22);
+  let lab=false,img=null;
+  if(tests){lab=u[6]<.75;if(u[7]<.5)img=u[8]<.6?'RX':u[8]<.8?'ECO':'TAC';if(!lab&&!img)lab=true}
+  const triReq=tests&&lab&&lvl>=3&&u[9]<.4;
+  const fw=lvl===1?0:lvl===2?3+7*u[4]:(5+16*u[4])*load;
+  let att=ti+fw;
+  if(lvl>=3)att=cap(att,S.fast,4,ti+fw*(lvl===3?.7:.35));
+  let labReq=null,ext=null,labDone=null,imgReq=null,imgDone=null;
+  if(lab){labReq=triReq?ti+2:att+4;ext=labReq+(5+16*u[10])*Math.min(load,1.4);
+   let r=25+22*u[11];if(ext>=690&&ext<960)r+=45;labDone=cap(ext+r,S.lab,15,ext+25+22*u[11])}
+  if(img){imgReq=att+4;imgDone=imgReq+(img==='RX'?18+30*u[12]:img==='ECO'?28+40*u[12]:32+40*u[12])}
+  const res=tests?Math.max(labDone||0,imgDone||0,att):att;
+  const rev=tests?res+5+24*u[13]:null;
+  const d0=tests?rev:att+8+20*u[13];
+  const ic=lvl<=3&&u[14]<.16,spec=SPEC[Math.floor(u[15]*SPEC.length)];
+  let icReq=null,icDone=null;
+  if(ic){icReq=d0;let w=12+30*u[16];if(icReq>=840&&(spec==='Traumatología'||spec==='Cirugía general'))w+=45;icDone=cap(icReq+w,S.ic,12,icReq+12+30*u[16])}
+  const decision=ic?icDone:d0;
+  const ing=!dig&&u[17]<[0,.8,.45,.2,.02,.01][lvl];
+  let dec=null,camaAt=null,tto=false,ttoType=null,ttoStart=null,ttoDone=null,alta=null,exit;
+  if(ing){dec=decision;let w=30+60*u[18];if(dec>=780&&dec<1320)w+=100;camaAt=cap(dec+w,S.camas,20,dec+30+60*u[18]);exit=camaAt+8+36*u[19]}
+  else{tto=!dig&&lvl>=3&&u[20]<.3;
+   if(tto){ttoType=TTOT[Math.floor(u[21]*4)];ttoStart=decision;let w=8+22*u[22];if(ttoStart>=1020&&ttoStart<1230)w+=30;ttoDone=cap(ttoStart+w,S.tto,10,ttoStart+8+22*u[22])}
+   alta=tto?ttoDone:decision;exit=alta+(u[23]<.12?24+40*u[24]:3+6*u[24])}
+  const fr=x=>x-Math.floor(x);
+  const cr=fr(u[2]*7919),ct=fr(u[3]*104729),r1=fr(u[6]*977),r2=fr(u[7]*613),r3=fr(u[8]*421);
+  let cd=null,code=null;
+  const cm=CM[b.id];if(cm)code=cm.c;
+  if(code){const fp=!!(cm&&cm.fp);let H,det;
+   if(code==='SEPSIS'){det=ti+1+r1*3;H=[{n:'Antibiótico',tg:det+60,dn:cm&&cm.l?det+72+r3*10:det+20+r3*30}]}
+   else if(code==='ICTUS'){det=ti+1+r1*3;H=[{n:'TAC craneal',tg:a+25,dn:a+14+r3*18},{n:'Decisión de reperfusión',tg:a+60,dn:a+40+r1*30}]}
+   else{const ecg=a+4+r3*9;det=ecg+1;H=[{n:'ECG',tg:a+10,dn:ecg},{n:'Reperfusión o traslado',tg:a+120,dn:a+75+r1*60}]}
+   const sig=code==='SEPSIS'?`Motivo: fiebre y malestar general · FC ${100+Math.round(r1*25)} · FR ${22+Math.round(r2*6)} · TAS ${88+Math.round(r3*12)} · qSOFA 2`:code==='ICTUS'?`Motivo: pérdida de fuerza y dificultad para hablar · inicio hace ${40+Math.round(r1*80)} min · glucemia ${95+Math.round(r2*40)}`:`Motivo: dolor torácico opresivo · lectura automática del ECG: posible elevación del ST en ${r2<.5?'V2-V4':'II, III y aVF'}`;
+   cd={code,det,dc:det+3+r2*11,act:!fp,H,sig}}
+  P.push({id:b.id,box:lvl===1?'BOX 103 · PCR':lvl<=3?'BOX '+[101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118][Math.floor(u[25]*16)]:dig?'CONS_DIG':'CONS_0'+(1+Math.floor(u[25]*4)),dig,sillon:'SILLÓN 0'+(1+Math.floor(u[24]*5)),triRoom:'TRIAGE_0'+(1+Math.floor(u[3]*2)),
+   arr:a,lvl,priv:u[1]<.38,nuevo:u[2]<.42,ti,att,tests,lab,img,triReq,labReq,ext,labDone,imgReq,imgDone,res,rev,ic,spec,icReq,icDone,
+   ing,dec,camaAt,tto,ttoType,ttoStart,ttoDone,alta,exit,reing:!ing&&u[14]>.965,cd});
+ }
+ const pool=names=>{const free={};names.forEach(n=>free[n]=0);return p=>{const k=parseInt(p.id.slice(2))%names.length;let best=null;
+  for(let j=0;j<names.length;j++){const n=names[(k+j)%names.length];if(free[n]<=p.att){best=n;break}}
+  if(!best)best=names.reduce((a,c)=>free[c]<free[a]?c:a);free[best]=Math.max(free[best],p.exit);return best}};
+ const bx=pool([101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118].map(n=>'BOX '+n)),cs=pool(['CONS_01','CONS_02','CONS_03','CONS_04']);
+ P.slice().sort((a,b)=>a.att-b.att).forEach(p=>{if(p.lvl===1||p.dig)return;p.box=p.lvl<=3?bx(p):cs(p)});
+ return P;
+}
+
+const WL={TRI:['En sala sin triar',10,'Coordinación de enfermería'],ATT:['Triado, sin visitar',20,'Adjunto responsable de turno'],
+ EXT:['Pendiente de extracción',20,'Enfermería'],LAB:['Resultado de laboratorio',60,'Laboratorio'],RX:['Resultado de Rx',45,'Radiodiagnóstico'],
+ TAC:['Resultado de TAC',60,'Radiodiagnóstico'],ECO:['Resultado de Eco',60,'Radiodiagnóstico'],REV:['Resultados listos, sin revalorar',20,'Médico responsable'],
+ IC:['Interconsulta',30,'Especialista de guardia'],TTO:['Sala de tratamiento',30,'Coordinación de enfermería'],
+ ING:['Pendiente de cama',120,'Gestión de camas'],CAMA:['Cama limpia asignada, sin subir',30,'Gestión de camas · camillero'],ALT:['Alta firmada, sin salir',20,'Supervisión · Admisión']};
+function waits(p,t){
+ if(t<p.arr||t>=p.exit)return[];
+ const w=[],add=(k,since,extra)=>w.push({k,since,txt:WL[k][0]+(extra?' · '+extra:''),lim:WL[k][1],who:WL[k][2]});
+ if(t<p.ti){add('TRI',p.arr);return w}
+ if(t<p.att)add('ATT',p.ti);
+ if(p.lab&&t>=p.labReq&&t<p.labDone){if(t<p.ext)add('EXT',p.labReq);else add('LAB',p.labReq)}
+ if(p.img&&t>=p.imgReq&&t<p.imgDone)add(p.img,p.imgReq);
+ if(w.length)return w;
+ if(p.tests&&t>=p.res&&t<p.rev){add('REV',p.res);return w}
+ if(p.ic&&t>=p.icReq&&t<p.icDone){add('IC',p.icReq,p.spec);return w}
+ if(p.ing&&t>=p.dec){if(t>=p.camaAt)add('CAMA',p.camaAt);else add('ING',p.dec);return w}
+ if(p.tto&&t>=p.ttoStart&&t<p.ttoDone){add('TTO',p.ttoStart,p.ttoType);return w}
+ if(!p.ing&&p.alta!=null&&t>=p.alta)add('ALT',p.alta);
+ return w;
+}
+const present=(P,t)=>P.filter(p=>p.arr<=t&&t<p.exit);
+const allWaits=(P,t)=>present(P,t).flatMap(p=>waits(p,t).map(w=>({p,w,m:t-w.since,over:t-w.since>w.lim})));
+const satLevel=(P,t)=>{const pr=present(P,t),n=pr.length,w=pr.filter(p=>t<p.ti).length,b=pr.filter(p=>p.ing&&t>=p.dec).length;
+ return n>=50||b>=8?3:n>=40||w>=8||b>=5?2:n>=30||w>=5?1:0};
+
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const pct=(a,f)=>a.length?100*a.filter(f).length/a.length:null;
+const NPS={urg:52,jd:61,dig:44};
+const K=[
+ {g:'Cabecera',id:'atendidas',l:'Urgencias atendidas',f:'n',c:(P,t)=>P.filter(p=>p.att<=t).length},
+ {g:'Cabecera',id:'n45',l:'Urgencias atendidas con nivel de triaje 4 ó 5',f:'n',c:(P,t)=>P.filter(p=>p.att<=t&&p.lvl>=4).length},
+ {g:'Cabecera',id:'priv',l:'% pacientes privados',f:'p',c:(P,t)=>pct(P.filter(p=>p.arr<=t),p=>p.priv)},
+ {g:'Cabecera',id:'nuevos',l:'% pacientes nuevos',f:'p',c:(P,t)=>pct(P.filter(p=>p.arr<=t),p=>p.nuevo)},
+ {g:'1 · Triaje',id:'ttri',l:'Tiempo medio hasta triaje',f:'m',o:['<=',8],c:(P,t)=>mean(P.filter(p=>p.ti<=t).map(p=>p.ti-p.arr))},
+ {g:'1 · Triaje',id:'tri10',l:'% pacientes triados <10 min',f:'p',o:['>=',90],c:(P,t)=>pct(P.filter(p=>p.ti<=t),p=>p.ti-p.arr<10)},
+ {g:'1 · Triaje',id:'cand',l:'% candidatos por motivos de consulta (pruebas pedidas en triaje)',f:'p',c:(P,t)=>pct(P.filter(p=>p.ti<=t),p=>p.triReq)},
+ {g:'2 · Espera de 1ª atención',id:'t1a',l:'Tiempo medio 1ª atención',f:'m',o:['<=',20],c:(P,t)=>mean(P.filter(p=>p.att<=t).map(p=>p.att-p.arr))},
+ {g:'2 · Espera de 1ª atención',id:'at20',l:'% pacientes atendidos <20 min',f:'p',o:['>=',75],c:(P,t)=>pct(P.filter(p=>p.att<=t),p=>p.att-p.arr<20)},
+ {g:'3 · Pruebas',id:'pr45',l:'% pruebas complementarias nivel 4/5',f:'p',o:['<=',25],c:(P,t)=>pct(P.filter(p=>p.att<=t&&p.lvl>=4),p=>p.tests)},
+ {g:'3 · Pruebas',id:'pr123',l:'% pruebas complementarias nivel 1/2/3',f:'p',c:(P,t)=>pct(P.filter(p=>p.att<=t&&p.lvl<=3),p=>p.tests)},
+ {g:'3 · Pruebas',id:'lab',l:'Tiempo medio respuesta LAB',f:'m',o:['<=',60],c:(P,t)=>mean(P.filter(p=>p.lab&&p.labDone<=t).map(p=>p.labDone-p.labReq))},
+ {g:'3 · Pruebas',id:'dpi',l:'Tiempo medio respuesta DPI (Rx, TAC, Eco)',f:'m',o:['<=',50],c:(P,t)=>mean(P.filter(p=>p.img&&p.imgDone<=t).map(p=>p.imgDone-p.imgReq))},
+ {g:'4 · Resultados sin revalorar',id:'trev',l:'Tiempo medio del último resultado a la revaloración',f:'m',o:['<=',20],nw:1,c:(P,t)=>mean(P.filter(p=>p.tests&&p.rev<=t).map(p=>p.rev-p.res))},
+ {g:'5 · Interconsultas',id:'tic',l:'Tiempo medio de respuesta de interconsulta',f:'m',o:['<=',30],nw:1,c:(P,t)=>mean(P.filter(p=>p.ic&&p.icDone<=t).map(p=>p.icDone-p.icReq))},
+ {g:'6 · Sala de tratamiento',id:'ttto',l:'Tiempo medio de espera en sala de tratamiento',f:'m',o:['<=',30],nw:1,c:(P,t)=>mean(P.filter(p=>p.tto&&p.ttoDone<=t).map(p=>p.ttoDone-p.ttoStart))},
+ {g:'7 · Pendientes de ingreso',id:'ing',l:'% ingresos',f:'p',c:(P,t)=>pct(P.filter(p=>(p.dec!=null&&p.dec<=t)||(p.alta!=null&&p.alta<=t)),p=>p.ing)},
+ {g:'7 · Pendientes de ingreso',id:'tai',l:'Tiempo medio atención hasta ingreso',f:'m',o:['<=',120],c:(P,t)=>mean(P.filter(p=>p.ing&&p.dec<=t).map(p=>p.dec-p.att))},
+ {g:'7 · Pendientes de ingreso',id:'tei',l:'Tiempo medio espera de ingreso',f:'m',o:['<=',120],c:(P,t)=>mean(P.filter(p=>p.ing&&p.exit<=t).map(p=>p.exit-p.dec))},
+ {g:'8 · Alta sin salir',id:'talt',l:'Tiempo medio de alta a salida',f:'m',o:['<=',20],nw:1,c:(P,t)=>mean(P.filter(p=>!p.ing&&p.exit<=t).map(p=>p.exit-p.alta))},
+ {g:'Cierre: permanencia y calidad',id:'tmp',l:'Tiempo medio de permanencia',f:'m',o:['<=',120],c:(P,t)=>mean(P.filter(p=>p.exit<=t).map(p=>p.exit-p.arr))},
+ {g:'Cierre: permanencia y calidad',id:'tmp45',l:'Tiempo medio de permanencia · nivel 4-5',f:'m',o:['<=',90],c:(P,t)=>mean(P.filter(p=>p.exit<=t&&p.lvl>=4).map(p=>p.exit-p.arr))},
+ {g:'Cierre: permanencia y calidad',id:'lt2',l:'% pacientes <2 h de permanencia',f:'p',o:['>=',70],c:(P,t)=>pct(P.filter(p=>p.exit<=t),p=>p.exit-p.arr<120)},
+ {g:'Cierre: permanencia y calidad',id:'lt2a',l:'% pacientes <2 h · nivel 4-5',f:'p',o:['>=',85],c:(P,t)=>pct(P.filter(p=>p.exit<=t&&p.lvl>=4),p=>p.exit-p.arr<120)},
+ {g:'Cierre: permanencia y calidad',id:'lt2b',l:'% pacientes <2 h · nivel no 4-5',f:'p',o:['>=',40],c:(P,t)=>pct(P.filter(p=>p.exit<=t&&p.lvl<=3),p=>p.exit-p.arr<120)},
+ {g:'Cierre: permanencia y calidad',id:'re72',l:'% reingresos 72 h',f:'p',o:['<=',4],c:(P,t)=>pct(P.filter(p=>!p.ing&&p.exit<=t),p=>p.reing)},
+ {g:'Cierre: permanencia y calidad',id:'nps',l:'NPS urgencia',f:'s',o:['>=',50],c:()=>NPS.urg,note:'encuestas de ayer'},
+ {g:'Cierre: permanencia y calidad',id:'npsj',l:'NPS urgencia Journey Dinamizador',f:'s',o:['>=',55],c:()=>NPS.jd,note:'encuestas de ayer'},
+ {g:'Cierre: permanencia y calidad',id:'npsd',l:'NPS urgencia digital',f:'s',o:['>=',50],c:()=>NPS.dig,note:'encuestas de ayer'},
+ {g:'Códigos · fase 2',id:'csep',l:'% antibiótico <1 h en Código Sepsis',f:'p',o:['>=',80],nw:1,c:(P,t)=>pct(P.filter(p=>p.cd&&p.cd.act&&p.cd.code==='SEPSIS'&&p.cd.H[0].dn<=t),p=>p.cd.H[0].dn<=p.cd.H[0].tg)},
+ {g:'Códigos · fase 2',id:'cict',l:'% TAC ≤25 min en Código Ictus',f:'p',o:['>=',80],nw:1,c:(P,t)=>pct(P.filter(p=>p.cd&&p.cd.act&&p.cd.code==='ICTUS'&&p.cd.H[0].dn<=t),p=>p.cd.H[0].dn<=p.cd.H[0].tg)},
+ {g:'Códigos · fase 2',id:'ciam',l:'% ECG ≤10 min en Código IAM',f:'p',o:['>=',90],nw:1,c:(P,t)=>pct(P.filter(p=>p.cd&&p.cd.code==='IAM'&&p.cd.H[0].dn<=t),p=>p.cd.H[0].dn<=p.cd.H[0].tg)},
+ {g:'Códigos · fase 2',id:'cconf',l:'% sugerencias de código confirmadas por el médico',f:'p',nw:1,c:(P,t)=>pct(P.filter(p=>p.cd&&p.cd.dc<=t),p=>p.cd.act)},
+];
+function status(k,v){if(!k.o||v==null)return'';const[op,x]=k.o;const ok=op==='>='?v>=x:v<=x;if(ok)return'g';const gap=Math.abs(v-x)/Math.max(1,Math.abs(x));return gap<=.1?'a':'r'}
+const BLOCKS=[
+ {n:'1 · Triaje',s:'Triaje',sub:'TRIAGE_01 · TRIAGE_02 (TRIAGE_03 opcional)',keys:['TRI'],grey:1},
+ {n:'2 · Espera de 1ª atención',s:'1ª atención',keys:['ATT']},
+ {n:'3 · Pruebas',s:'Pruebas',sub:'Extracción · Lab · Rx · TAC · Eco',um:'extracción 20 · Lab 60 · Rx 45 · TAC/Eco 60 min',keys:['EXT','LAB','RX','TAC','ECO']},
+ {n:'4 · Resultados sin revalorar',s:'Revalorar',keys:['REV']},
+ {n:'5 · Interconsultas',s:'Interconsulta',keys:['IC']},
+ {n:'6 · Sala de tratamiento',s:'Tratamiento',keys:['TTO']},
+ {n:'7 · Pendientes de ingreso',s:'Ingreso',um:'cama 120 · subida con cama limpia 30 min',keys:['ING','CAMA']},
+ {n:'8 · Alta sin salir',s:'Alta',keys:['ALT']},
+];
+function blockSum(W,b){const L=W.filter(x=>b.keys.includes(x.w.k)),o=L.filter(x=>x.over),mx=L.length?Math.max(...L.map(x=>x.m)):0;
+ const lim=Math.min(...b.keys.map(k=>WL[k][1]));
+ return{L,n:L.length,o:o.length,mx,s:!o.length?'g':(o.length>=3||o.some(x=>x.m>x.w.lim*1.5))?'r':'a'}}
+window.M={build,waits,present,allWaits,satLevel,K,status,mean,pct,LAMBDA,SURGE,countArr,WL,BLOCKS,blockSum};
+}
+
+</script>
+<script id="ui">
+{
+const {build,present,allWaits,satLevel,K,status,mean,pct,LAMBDA,SURGE,countArr,WL,BLOCKS,blockSum}=window.M;
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=m=>{m=Math.max(0,Math.floor(m));return pad(Math.floor(m/60)%24)+':'+pad(m%60)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(k,v)=>v==null?'—':k.f==='p'?Math.round(v)+'%':k.f==='m'?Math.round(v)+' min':k.f==='s'?(v>0?'+':'')+v:String(Math.round(v));
+const dur=m=>m>=90?Math.floor(m/60)+' h '+pad(Math.round(m%60)):Math.round(m)+' min';
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b8f90"/><path d="M22.6 9.4A9.3 9.3 0 1 0 22.6 22.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 16h4.2l2.1-4.2 3.2 8.4 2.1-4.2h3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.2" cy="16" r="2.3" fill="#8ff0e4"/></svg>';
+const SAT=['Funcionamiento normal','Carga alta','Saturación: plan de contingencia de nivel 2','Saturación grave: avisar a las Direcciones'];
+const PARTES=[480,900,1320];
+
+let t=480,playing=false,speed=1,timer=null,view='decisiones',kF='bad';
+let dec={},open={},kOpen={},bOpen={};
+let P=[],flagsKey='',F=[],seen=new Set(),firstRun=true;
+
+function flags(){const S={};for(const[id,d]of Object.entries(dec))if(d.yes&&d.at<=t&&MSGS[id]&&MSGS[id].key)S[MSGS[id].key]=d.at;return S}
+function ensure(){const S=flags(),k=JSON.stringify(S);if(k!==flagsKey){flagsKey=k;P=build(S)}}
+const W=tt=>allWaits(P,tt);
+const over=(tt,keys)=>W(tt).filter(x=>x.over&&keys.includes(x.w.k));
+const meanIn=(a,b,f,g)=>mean(P.filter(p=>{const v=f(p);return v!=null&&v>=a&&v<b}).map(g));
+
+function gridHTML(Wt,sel){return`<div class="grid8">`+BLOCKS.map((b,i)=>{const r=blockSum(Wt,b),st=b.grey?(r.o?'n':'g'):r.s;
+ return`<button class="g8 ${st}${sel===i?' sel':''}" data-blk="${i}" aria-label="${esc(b.n)}: ${r.o} fuera de umbral de ${r.n}"><span class="gl">${esc(b.s)}</span><b>${r.o}</b><span class="gs">${r.n?'de '+r.n:'—'}</span></button>`}).join('')+`</div>`}
+function chipsHTML(tt){const pr=present(P,tt),lv=satLevel(P,tt),x2=pr.filter(p=>tt-p.arr>120).length;
+ return`<div class="chips"><span class="${lv>=2?'r':'k'}">Nivel ${lv}</span><span>${pr.length} en el servicio</span><span class="${x2?'r':''}">${x2} con más de 2 h</span><span>${countArr(tt-60,tt)} llegadas/h</span>${(()=>{const n=P.filter(p=>p.cd&&p.cd.act&&p.cd.dc<=tt&&tt<cEnd(p.cd)).length;return n?`<span class="cp">${n} código${n>1?'s':''} en curso</span>`:''})()}</div>`}
+function parteHTML(tt,close){
+ let s=chipsHTML(tt)+gridHTML(W(tt));
+ if(close){
+  const rows=K.filter(k=>k.o).map(k=>({k,v:k.c(P,tt)})).map(x=>({...x,s:status(x.k,x.v)}));
+  const bad=rows.filter(x=>x.s==='r');
+  const done=Object.entries(dec).filter(([,d])=>d.yes&&d.at<=tt).map(([id,d])=>`${MSGS[id].label} ${hhmm(d.at)}`);
+  s+=`<p class="pn"><b>Cierre:</b> ${bad.length} indicadores en rojo${bad.length?' ('+bad.map(x=>esc(x.k.l)).join(', ')+')':''}.</p><p class="pn"><b>Decisiones:</b> ${done.length?done.join(' · '):'ninguna'}.</p>`;
+ }
+ return s;
+}
+const parteSum=tt=>{const Wt=W(tt),ov=Wt.filter(x=>x.over).length,x2=present(P,tt).filter(p=>tt-p.arr>120).length;return`${ov} esperas fuera de umbral · ${x2} con más de 2 h`};
+const list=(L,n=4)=>L.slice(0,n).map(x=>x.p.id).join(', ');
+
+const MSGS={
+ p8:{at:480,type:'parte',fire:tt=>({title:'Parte de las 8:00',sum:parteSum(tt),body:parteHTML(tt)+`<p class="pn"><b>Guardia:</b> BOX 112 fuera de servicio. Previsión: pico de 11 a 14 h y bloqueo de camas por la tarde.</p>`})},
+ p15:{at:900,type:'parte',fire:tt=>({title:'Parte de las 15:00',sum:parteSum(tt),body:parteHTML(tt)})},
+ p22:{at:1320,type:'parte',fire:tt=>({title:'Parte de las 22:00 y cierre',sum:parteSum(tt),body:parteHTML(tt,true)})},
+ psat:{type:'parte',when:tt=>satLevel(P,tt)>=2&&!PARTES.some(p=>tt>=p-30&&tt<p+60),fire:tt=>({title:'Parte extra: saturación nivel '+satLevel(P,tt),sum:parteSum(tt),body:parteHTML(tt)})},
+ afl:{type:'info',when:tt=>{const n=W(tt).filter(x=>x.w.k==='TRI');return n.length>=5||(n.some(x=>x.over)&&countArr(tt-60,tt)>=14)},fire:tt=>{
+  const n=W(tt).filter(x=>x.w.k==='TRI'),mx=n.length?Math.max(...n.map(x=>x.m)):0;
+  return{title:'Alta afluencia en triaje',sum:`${n.length} en sala sin triar · ${countArr(tt-60,tt)} llegadas en la última hora`,body:`<p>${countArr(tt-60,tt)} llegadas en la última hora y ${n.length} pacientes en sala sin triar (el que más, ${Math.round(mx)} min). Funcionan TRIAGE_01 y TRIAGE_02; abrir TRIAGE_03 lo decide Coordinación de enfermería. Te aviso para que cuentes con más pacientes en espera de 1ª atención en la próxima hora.</p>`}}},
+ att:{type:'alert',key:'fast',label:'Consulta rápida 4-5',when:tt=>over(tt,['ATT']).length>=2,fire:tt=>{
+  const L=over(tt,['ATT']),all=W(tt).filter(x=>x.w.k==='ATT');
+  return{title:'Triados sin visitar >20 min',sum:`${L.length} fuera de umbral · propone consulta rápida 4-5 en CONS_04`,body:`<p>${L.length} pacientes llevan más de 20 min triados sin primera atención (${list(L)}); en total esperan ${all.length}, ${all.filter(x=>x.p.lvl>=4).length} de nivel 4-5.</p><p><b>Propuesta:</b> que un adjunto pase consulta rápida de niveles 4-5 en CONS_04 durante las próximas 2 horas (CONS_DIG sigue con la patología banal).</p>`,
+   to:'Equipo médico de guardia · Teams',draft:`Tenemos ${all.length} pacientes triados sin visitar, ${L.length} de más de 20 min. Propongo pasar consulta rápida de niveles 4-5 en CONS_04 las próximas 2 h. ¿Quién la cubre?`,ok:'Aprobar y enviar'}}},
+ lab:{type:'alert',key:'lab',label:'Escalado a laboratorio',when:tt=>over(tt,['LAB']).length>=3,fire:tt=>{
+  const L=over(tt,['LAB']),E=over(tt,['EXT']);
+  return{title:'Retraso de laboratorio',sum:`${L.length} con resultado >60 min · propone llamar al laboratorio`,body:`<p>${L.length} pacientes llevan más de 60 min esperando resultado de laboratorio${E.length?` y ${E.length} más de 20 min pendientes de extracción`:''}. Respuesta media de la última hora: ${Math.round(meanIn(tt-60,tt,p=>p.lab?p.labDone:null,p=>p.labDone-p.labReq)||0)} min (objetivo ≤60).</p><p><b>Propuesta:</b> llamar al laboratorio y pedir que prioricen Urgencias.</p>`,
+   to:'Laboratorio de guardia · llamada + Teams',draft:`En Urgencias tenemos ${L.length} pacientes con más de 60 min de espera de resultados (${list(L)}). ¿Hay alguna incidencia? Os pedimos priorizar las muestras de Urgencias.`,ok:'Aprobar y enviar'}}},
+ ic:{type:'alert',key:'ic',label:'Escalado de interconsultas',when:tt=>tt>=840&&over(tt,['IC']).length>=1,fire:tt=>{
+  const L=over(tt,['IC']);
+  return{title:'Interconsulta sin respuesta',sum:`${esc(L[0].p.spec)}, ${Math.round(L[0].m)} min · propone escalar al jefe de servicio`,body:`<p>${L.map(x=>`${esc(x.p.id)}: ${esc(x.p.spec)}, ${Math.round(x.m)} min sin respuesta`).join('; ')}. El agente ya envió el recordatorio automático a los 30 min.</p><p><b>Propuesta:</b> escalar al jefe del servicio consultado.</p>`,
+   to:`Jefe de ${L[0].p.spec} · Teams`,draft:`Desde Urgencias: la interconsulta de ${L[0].p.id} lleva ${Math.round(L[0].m)} min sin respuesta (objetivo 30 min). ¿Podéis asignarla?`,ok:'Aprobar y enviar'}}},
+ rev:{type:'info',when:tt=>over(tt,['REV']).length>=2,fire:tt=>{const L=over(tt,['REV']);
+  return{title:'Resultados sin revalorar',sum:`${L.length} pacientes >20 min · ya avisado cada médico`,body:`<p>${L.length} pacientes tienen todas las pruebas resultadas desde hace más de 20 min sin nueva decisión (${list(L)}). El agente ya avisó a cada médico responsable; te llega porque se repite.</p>`}}},
+ camas:{type:'alert',key:'camas',label:'Escalado de camas',when:tt=>over(tt,['ING','CAMA']).length>=3,fire:tt=>{
+  const L=over(tt,['ING','CAMA']),tot=L.reduce((s,x)=>s+(tt-x.p.dec),0);
+  return{title:'Pendientes de ingreso',sum:`${L.length} fuera de umbral · ${Math.round(tot/60)} h acumuladas · propone dosier de camas`,body:`<p>${L.length} pacientes fuera de umbral (${Math.round(tot/60)} h acumuladas):</p><ul>${L.map(x=>`<li>${esc(x.p.id)} · ${esc(x.w.txt.toLowerCase())} · ${dur(x.m)}</li>`).join('')}</ul><p><b>Propuesta:</b> enviar el dosier a Gestión de camas y escalar a las Direcciones.</p>`,
+   to:'Gestión de camas y Direcciones · Teams',draft:`Urgencias tiene ${L.length} pacientes pendientes de ingreso fuera de umbral (${Math.round(tot/60)} h acumuladas). Pedimos adelantar las altas de planta y confirmar camas en 30 min.`,ok:'Aprobar y enviar'}}},
+ tto:{type:'alert',key:'tto',label:'Refuerzo en sala de tratamiento',when:tt=>{const n=W(tt).filter(x=>x.w.k==='TTO');return n.filter(x=>x.over).length>=2||n.length>=4},fire:tt=>{
+  const n=W(tt).filter(x=>x.w.k==='TTO');
+  return{title:'Cola en sala de tratamiento',sum:`${n.length} esperando · propone refuerzo de enfermería`,body:`<p>${n.length} pacientes esperan en la sala de tratamiento (${[...new Set(n.map(x=>x.p.ttoType))].join(', ').toLowerCase()}); ${n.filter(x=>x.over).length} llevan más de 30 min con el alta pendiente.</p><p><b>Propuesta:</b> pedir refuerzo de enfermería para la sala.</p>`,
+   to:'Coordinación de enfermería · Teams',draft:`La sala de tratamiento acumula ${n.length} pacientes con el alta pendiente de vendaje, cura o medicación. ¿Podéis reforzarla la próxima hora?`,ok:'Aprobar y enviar'}}},
+ alt:{type:'info',when:tt=>over(tt,['ALT']).length>=2,fire:tt=>{const L=over(tt,['ALT']);
+  return{title:'Altas sin salir',sum:`${L.length} pacientes >20 min · ya avisados Supervisión y Admisión`,body:`<p>${L.length} pacientes con el alta firmada hace más de 20 min siguen en el box (${list(L)}). El agente ya avisó a Supervisión y Admisión para liberarlos.</p>`}}},
+};
+const EFFECT={
+ fast:a=>{const f=(x,y)=>meanIn(x,y,p=>p.att,p=>p.att-p.ti);return`Consulta rápida: la espera de triaje a 1ª atención pasó de ${Math.round(f(a-60,a)||0)} a ${Math.round(f(a+15,a+75)||0)} min.`},
+ lab:a=>{const f=(x,y)=>meanIn(x,y,p=>p.lab?p.labDone:null,p=>p.labDone-p.labReq);return`Laboratorio: la respuesta media pasó de ${Math.round(f(a-60,a)||0)} a ${Math.round(f(a+15,a+75)||0)} min.`},
+ ic:a=>`Interconsultas fuera de umbral: de ${over(a,['IC']).length} a ${over(a+75,['IC']).length}.`,
+ camas:a=>`Pendientes de ingreso fuera de umbral: de ${over(a,['ING','CAMA']).length} a ${over(a+75,['ING','CAMA']).length}.`,
+ tto:a=>{const f=(x,y)=>meanIn(x,y,p=>p.tto?p.ttoDone:null,p=>p.ttoDone-p.ttoStart);return`Sala de tratamiento: la espera media pasó de ${Math.round(f(a-60,a)||0)} a ${Math.round(f(a+15,a+75)||0)} min.`},
+};
+
+function feedAt(tt){
+ ensure();const out=[],fired={};
+ for(let m=480;m<=tt;m++){
+  for(const[id,s]of Object.entries(MSGS)){
+   if(fired[id])continue;
+   if(s.at!=null?m>=s.at:s.when(m)){fired[id]=m;out.push({id,at:m,...s,...s.fire(m)})}
+  }
+  for(const[id,d]of Object.entries(dec))if(d.yes&&d.at+75===m&&MSGS[id].key)out.push({id:id+'-ef',at:m,type:'ok',title:'Resultado: '+MSGS[id].label,sum:EFFECT[MSGS[id].key](d.at),body:''});
+ }
+ for(const p of P){const c=p.cd;if(!c)continue;const n=CN[c.code];
+  if(c.det<=tt)out.push({id:'cd-'+p.id,at:Math.ceil(c.det),type:'code',title:`Posible Código ${n} · ${p.id}`,sum:c.sig,body:`<p>Sugerido al médico responsable (${p.box}). El agente no diagnostica: activar el código es decisión del médico.</p>`});
+  if(c.dc<=tt)out.push({id:'cdd-'+p.id,at:Math.ceil(c.dc),type:c.act?'ok':'info',title:c.act?`Código ${n} activado por el médico · ${p.id}`:`Sugerencia de Código ${n} descartada por el médico · ${p.id}`,sum:c.act?'El agente cronometra los hitos del código.':'Queda registrada para revisar la calidad de las alertas.',body:''});
+  if(c.act)c.H.forEach((h,i)=>{if(h.dn>h.tg){const at=Math.ceil(Math.max(h.tg,c.dc)+1);if(at<=tt)out.push({id:'cdl-'+p.id+i,at,type:'info',title:`Código ${n} · ${h.n} fuera de plazo`,sum:`${p.id} · objetivo ${hhmm(h.tg)}. El agente se lo ha recordado al médico responsable.`,body:''})}})}
+ out.sort((a,b)=>a.at-b.at);
+ return out;
+}
+
+const TYPE={info:'Aviso',parte:'Parte',alert:'Propuesta',ok:'Resultado',code:'Código'};
+const CN={SEPSIS:'Sepsis',ICTUS:'Ictus',IAM:'IAM'};
+let remind={};
+const cEnd=c=>c.act?Math.max(c.dc,...c.H.map(h=>h.dn)):c.dc;
+const codesVis=tt=>P.filter(p=>p.cd&&p.cd.det<=tt&&tt<cEnd(p.cd)+20).sort((a,b)=>b.cd.det-a.cd.det);
+function codeCard(p,tt){const c=p.cd,pend=tt<c.dc;let st;
+ if(pend)st=`<p class="cst">Sugerido al médico responsable a las ${hhmm(c.det)} · <b>pendiente de valoración (${Math.round(tt-c.det)} min)</b></p>`;
+ else if(!c.act)st=`<p class="cst">El médico lo valoró y descartó el código a las ${hhmm(c.dc)}.</p>`;
+ else st=`<p class="cst">El médico activó el código a las ${hhmm(c.dc)}.</p><div class="hit">${c.H.map(h=>{const done=h.dn<=tt,late=done?h.dn>h.tg:tt>h.tg;return`<span class="${late?'l':done?'d':'p'}">${done?'✓':late?'!':'⏱'} ${h.n} ${done?hhmm(h.dn)+(late?' (tarde)':''):(late?'fuera de plazo':'en '+Math.round(h.tg-tt)+' min')}</span>`}).join('')}</div>`;
+ const btn=pend&&tt-c.det>10?(remind[p.id]!=null?`<p class="cst ok">Recordatorio enviado al médico a las ${hhmm(remind[p.id])} (simulado)</p>`:`<p class="cst">Más de 10 min sin valorar: te llega a ti.</p><div class="acts"><button class="yes" data-rem="${p.id}">Recordar al médico</button></div>`):'';
+ return`<article class="cd ${pend?'pend':c.act?'act':'dis'}"><div class="h"><span class="cp">${pend?'Posible ':''}Código ${CN[c.code]}</span><span>${hhmm(c.det)}</span></div><h3>${esc(p.id)} · ${esc(p.box)} · N${p.lvl}</h3><p class="sig">${c.sig}</p>${st}${btn}</article>`}
+function renderCodes(){const L=codesVis(t);
+ $('#codes').innerHTML=L.length?`<div class="sec"><span>Códigos · prioridad</span><span>${L.length}</span></div><p class="cnote">El agente sugiere valorar; no diagnostica. Activar el código es decisión del médico.</p>`+L.map(p=>codeCard(p,t)).join(''):'';
+ $('#scodes').innerHTML=L.length?`<div class="sec"><span>Códigos en curso</span></div><div class="pl">`+L.map(p=>{const c=p.cd,pend=t<c.dc;let nx;
+  if(pend)nx='Sugerido · pendiente de valoración médica';else if(!c.act)nx='Descartado por el médico';else{const h=c.H.find(h=>h.dn>t);nx=h?(t>h.tg?`<span class="x2">${h.n}: fuera de plazo</span>`:`Siguiente: ${h.n} en ${Math.round(h.tg-t)} min`):'Hitos completados ✓'}
+  return`<div class="pt"><span class="id"><span class="cp2">${CN[c.code]}</span> ${esc(p.id)} <small>· ${esc(p.box)}</small></span><span class="tm">${hhmm(c.det)}</span><span class="wh">${nx}</span></div>`}).join('')+'</div>':'';}
+let pOpen={};
+function renderAgent(){
+ const pend=F.filter(f=>f.ok&&!dec[f.id]);
+ const past=F.filter(f=>!(f.ok&&!dec[f.id])).reverse();
+ const lp=past.find(f=>f.type==='parte');
+ $('#pendN').textContent=pend.length||'';
+ $('#pending').innerHTML=pend.length?pend.map(f=>`<article class="pk${pOpen[f.id]?' open':''}"><div class="h"><span class="ag">${LOGO}Propuesta del agente</span><span>${hhmm(f.at)}</span></div><h3>${esc(f.title)}</h3><p class="sm">${f.sum}</p>
+   <div class="det">${f.body}<div class="draft"><b>Mensaje para ${esc(f.to)}</b>${esc(f.draft)}</div></div>
+   <div class="acts"><button class="yes" data-id="${f.id}" data-y="1">Aprobar</button><button class="no" data-id="${f.id}" data-y="0">Descartar</button><button class="mo" data-po="${f.id}" aria-expanded="${!!pOpen[f.id]}">${pOpen[f.id]?'Menos':'Detalle'}</button></div></article>`).join('')
+  :`<div class="calm"><i></i>Nada pendiente. El agente sigue vigilando.</div>`;
+ $('#timeline').innerHTML=past.map(f=>{const d=dec[f.id],o=open[f.id]??false;
+  const st=f.ok?`<span class="ts ${d.yes?'y':'n'}">${d.yes?'✓ Enviado':'Descartado'}</span>`:f.type==='parte'?`<span class="ts n">${f.sum.split(' · ')[0].replace(' esperas','')}</span>`:'<span></span>';
+  return`<div class="tl ${f.type}${o?' open':''}"><button class="tg" data-open="${f.id}" aria-expanded="${o}"><span class="td"></span><span class="tt">${hhmm(f.at)}</span><span class="ti">${esc(f.title)}</span>${st}<i>▾</i></button>
+   <div class="more">${f.sum&&f.type!=='parte'?`<p>${f.sum}</p>`:''}${f.body}${f.type==='parte'?'<p class="pn">Foto del momento del parte. El estado en vivo está en Servicio.</p>':''}${f.draft&&d&&d.yes?`<div class="draft"><b>Enviado a ${esc(f.to)}</b>${esc(f.draft)}</div>`:''}</div></div>`}).join('')||'<p class="empty">El día empieza a las 8:00.</p>';
+ const pc=codesVis(t).filter(p=>t<p.cd.dc).length,nb=pend.length+pc;const b=$('#bAg');b.textContent=nb;b.classList.toggle('on',nb>0);
+}
+
+function renderNow(Wt){
+ const pr=present(P,t),x2=pr.filter(p=>t-p.arr>120).length,ov=Wt.filter(x=>x.over).length,b=pr.filter(p=>p.ing&&t>=p.dec).length;
+ const tiles=[[pr.length,'En el servicio',pr.length>=40],[x2,'Más de 2 h',x2>=5],[ov,'Fuera de umbral',ov>=6],[b,'Pend. ingreso',b>=5]];
+ $('#tiles').innerHTML=tiles.map(([v,l,al])=>`<div class="tile${al?' al':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const lv=satLevel(P,t),cols=['#1e8a5a','#b86e00','#d1561b','#c8312a'];
+ const s=$('#sat');s.textContent='Nivel '+lv;s.style.background=lv?cols[lv]:'rgba(255,255,255,.16)';
+ $('#lvbar').innerHTML=[0,1,2,3].map(i=>`<div style="${i<=lv?'background:'+cols[lv]:''}"></div>`).join('');
+ $('#lvn').textContent='Saturación nivel '+lv;$('#lvt').textContent=SAT[lv];
+ const bs=$('#bSt');bs.textContent=ov;bs.classList.toggle('on',ov>0);
+}
+
+const locOf=(p,w)=>w.k==='TRI'||w.k==='ATT'?'Sala de espera':w.k==='TTO'?p.sillon:p.box;
+let selB=null;
+function renderBlocks(Wt){
+ const sums=BLOCKS.map(b=>blockSum(Wt,b));
+ let sel=selB;if(sel==null){let best=-1,bi=1;sums.forEach((r,i)=>{if(!BLOCKS[i].grey&&r.o>best){best=r.o;bi=i}});sel=bi}
+ $('#cgrid').innerHTML=gridHTML(Wt,sel);
+ const b=BLOCKS[sel],r=sums[sel];
+ const byKey=b.keys.length>1?b.keys.map(k=>{const L=r.L.filter(x=>x.w.k===k);return L.length?`<span class="${L.some(x=>x.over)?'r':''}">${WL[k][0].replace('Resultado de ','').replace('Pendiente de ','')} ${L.length}</span>`:''}).join(''):'';
+ const sk=b.keys[0]==='IC'?'spec':b.keys[0]==='TTO'?'ttoType':null;
+ const bySub=sk?[...new Set(r.L.map(x=>x.p[sk]))].map(n=>{const L=r.L.filter(x=>x.p[sk]===n);return`<span class="${L.some(x=>x.over)?'r':''}">${esc(n)} ${L.length}</span>`}).join(''):'';
+ const L=r.L.slice().sort((a,c)=>c.m/c.w.lim-a.m/a.w.lim);
+ $('#bpanel').innerHTML=`<div class="bh"><h3>${esc(b.n)}</h3><small>${b.grey?'Enfermería, solo aviso · ':''}umbral ${b.um||WL[b.keys[0]][1]+' min'}</small></div>
+  ${byKey||bySub?`<div class="subs">${byKey}${bySub}</div>`:''}
+  <div class="pl">${L.length?L.map(({p,w,m})=>`<div class="pt"><span class="id">${esc(p.id)} <small>· ${esc(locOf(p,w))} · N${p.lvl}</small></span><span class="tm${m>w.lim?' r':''}">${dur(m)}</span><span class="wh">${esc(w.txt)}${t-p.arr>120?` · <span class="x2">${dur(t-p.arr)} en Urg.</span>`:''}</span></div>`).join(''):'<p class="empty">Nadie esperando aquí.</p>'}</div>`;
+}
+
+function spark(vals,st){
+ const v=vals.filter(x=>x!=null);if(v.length<2)return'';
+ const mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1,n=vals.length;
+ const pts=vals.map((x,i)=>x==null?null:`${(i/(n-1)*100).toFixed(1)},${(36-(x-mn)/r*32).toFixed(1)}`).filter(Boolean).join(' ');
+ const col=st==='r'?'var(--red)':st==='a'?'var(--amb)':st==='g'?'var(--grn)':'var(--mute)';
+ return`<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderKpis(){
+ const rows=K.map(k=>{const v=k.c(P,t);return{k,v,s:status(k,v)}});
+ const c={r:0,a:0,g:0};rows.forEach(x=>x.s&&c[x.s]++);
+ $('#ksum').innerHTML=`<div class="r"><b>${c.r}</b><span>En rojo</span></div><div class="a"><b>${c.a}</b><span>Cerca del límite</span></div><div class="g"><b>${c.g}</b><span>En objetivo</span></div>`;
+ const bk=$('#bK');bk.textContent=c.r;bk.classList.toggle('on',c.r>0);
+ $('#kF').innerHTML=[['bad','Fuera de objetivo'],['all','Todos']].map(([k,l])=>`<button data-kf="${k}" class="${kF===k?'on':''}">${l}</button>`).join('');
+ const L=kF==='bad'?rows.filter(x=>x.s==='r'||x.s==='a'):rows;
+ const groups=[...new Set(L.map(x=>x.k.g))];
+ const hrs=[];for(let h=1;h*60<=t;h++)hrs.push(h*60);hrs.push(t);
+ const row=({k,v,s})=>{const o=k.o?`Objetivo ${k.o[0]==='>='?'≥':'≤'} ${k.f==='p'?k.o[1]+'%':k.f==='m'?k.o[1]+' min':k.o[1]}`:'Sin objetivo';
+  const sp=kOpen[k.id]&&k.f!=='s'?spark(hrs.map(h=>k.c(P,h)),s):'';
+  return`<button class="kr ${s}${kOpen[k.id]?' open':''}" data-k="${k.id}" aria-expanded="${!!kOpen[k.id]}"><span class="d"></span><span class="l">${esc(k.l)}${k.nw?'<em>Nuevo</em>':''}</span><span class="v">${fmt(k,v)}</span><span class="x">${o}${k.note?' · '+k.note:''}${sp}</span></button>`};
+ $('#kpis').innerHTML=L.length?groups.map(g=>`<div class="sec"><span>${esc(g)}</span></div><div class="kl">${L.filter(x=>x.k.g===g).map(row).join('')}</div>`).join('')
+  :`<p class="empty">Todos los indicadores están en objetivo.</p>`;
+}
+
+const svg=$('#chart');
+function renderChart(){
+ if(view!=='servicio'||!$('#occ').open)return;
+ const Wd=svg.clientWidth||340,H=170,pl=26,pb=20,pt=8,pr=6;
+ const arr=Array.from({length:24},(_,h)=>P.filter(p=>p.arr>=h*60&&p.arr<(h+1)*60&&p.arr<=t).length);
+ const pres=[];for(let m=0;m<=t;m+=15)pres.push([m,present(P,m).length]);
+ const ymax=Math.max(40,...arr,...pres.map(x=>x[1]));
+ const x=m=>pl+(Wd-pl-pr)*m/1440,y=v=>pt+(H-pt-pb)*(1-v/ymax);
+ const bw=(Wd-pl-pr)/24*.65;let g='';
+ for(const v of[0,20,40].filter(v=>v<=ymax))g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+ for(let h=0;h<24;h+=6)g+=`<text x="${x(h*60)}" y="${H-5}" font-size="11" fill="var(--mute)">${pad(h)}h</text>`;
+ arr.forEach((v,h)=>{if(h*60<=t)g+=`<rect x="${x(h*60+30)-bw/2}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="1.5" fill="var(--line)"/>`});
+ g+=`<polyline points="${pres.map(([m,v])=>x(m)+','+y(v)).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+ svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g;
+}
+
+
+let actx=null,soundOn=true;
+function ensureAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function tone(f,st,d,v,type){const n=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0,n+st);g.gain.linearRampToValueAtTime(v||.16,n+st+.02);g.gain.exponentialRampToValueAtTime(.0001,n+st+d);o.connect(g).connect(actx.destination);o.start(n+st);o.stop(n+st+d+.05)}
+const SOUNDS={
+ code:()=>{[0,.3,.6].forEach(s=>{tone(880,s,.12,.18,'triangle');tone(1319,s+.13,.14,.18,'triangle')})},
+ crit:()=>{[0,.22,.44].forEach(s=>tone(988,s,.16,.2,'triangle'));[0.9,1.12,1.34].forEach(s=>tone(988,s,.16,.2,'triangle'))},
+ alert:()=>{tone(784,0,.35);tone(1175,.16,.55)},
+ parte:()=>{tone(523,0,.3,.11);tone(659,.14,.3,.11);tone(784,.28,.45,.11)},
+ info:()=>{tone(698,0,.45,.11)},
+ ok:()=>{tone(1047,0,.28,.07);tone(1319,.1,.35,.07)}};
+function chime(kind){if(!soundOn||!actx||actx.state!=='running')return;try{SOUNDS[kind]();if(navigator.vibrate)navigator.vibrate(kind==='crit'||kind==='code'?[150,80,150,80,150]:kind==='alert'?[120,60,120]:60)}catch(e){}}
+function kindOf(fr){if(fr.some(f=>f.type==='code'))return'code';if(fr.some(f=>f.id==='psat'))return'crit';if(fr.some(f=>f.ok&&!dec[f.id]))return'alert';if(fr.some(f=>f.type==='parte'))return'parte';if(fr.some(f=>f.type==='info'))return'info';if(fr.some(f=>f.type==='ok'))return'ok';return null}
+
+let toastTimer=null;
+function toast(f){$('#toastT').innerHTML=`<b>${esc(f.title)}</b>${TYPE[f.type]} del agente · ${hhmm(f.at)}`;
+ $('#toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
+
+function render(){
+ for(const[id,d]of Object.entries(dec))if(d.at>t)delete dec[id];
+ for(const k in remind)if(remind[k]>t)delete remind[k];
+ ensure();F=feedAt(t);ensure();
+ $('#clock').textContent=hhmm(t);$('#slider').value=t;
+ const fresh=F.filter(f=>!seen.has(f.id));fresh.forEach(f=>seen.add(f.id));
+ const Wt=W(t);
+ renderAgent();renderCodes();renderNow(Wt);renderBlocks(Wt);renderKpis();renderChart();
+ const act=fresh.filter(f=>f.ok&&!dec[f.id]);
+ if(!firstRun&&fresh.length){const f=act[0]||fresh[fresh.length-1];if(view!=='decisiones')toast(f)}
+ if(!firstRun&&fresh.length){const k=kindOf(fresh);if(k)chime(k)}
+ firstRun=false;
+ return act.length>0||fresh.some(f=>(f.type==='parte'&&f.at>480)||f.type==='code');
+}
+
+const ICO={play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
+function tick(){if(t>=1439){stop();return}t++;if(render()){stop();go('decisiones')}}
+function start(){if(playing)return;if(t>=1439){t=480;dec={};open={};seen=new Set()}playing=true;$('#playIco').innerHTML=ICO.pause;$('#play').setAttribute('aria-label','Pausa');timer=setInterval(tick,140/speed)}
+function stop(){playing=false;clearInterval(timer);$('#playIco').innerHTML=ICO.play;$('#play').setAttribute('aria-label','Reproducir')}
+function go(v,blk){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('#how').style.display=v==='decisiones'?'':'none';$('#scr').scrollTop=0;renderChart();
+ if(blk!=null){selB=blk;renderBlocks(W(t))}}
+
+document.addEventListener('pointerdown',ensureAudio,true);
+$('#snd').addEventListener('click',()=>{ensureAudio();soundOn=!soundOn;$('#snd').classList.toggle('on',soundOn);$('#snd').setAttribute('aria-pressed',soundOn);if(soundOn)setTimeout(()=>chime('alert'),60)});
+$('#play').addEventListener('click',()=>playing?stop():start());
+$('#speed').addEventListener('click',()=>{speed=speed===1?4:speed===4?12:1;$('#speed').textContent='×'+speed;$('#speed').classList.toggle('on',speed>1);if(playing){clearInterval(timer);timer=setInterval(tick,140/speed)}});
+$('#slider').addEventListener('input',e=>{stop();const to=+e.target.value;
+ if(to>t){while(t<to){t++;ensure();const nf=feedAt(t).find(f=>!seen.has(f.id)&&((f.ok&&!dec[f.id])||(f.type==='parte'&&f.at>480)||f.type==='code'));if(nf)break}}else{t=to;seen=new Set(F.filter(f=>f.at<=to).map(f=>f.id))}
+ if(render())go('decisiones')});
+$('#reset').addEventListener('click',()=>{stop();dec={};remind={};open={};bOpen={};pOpen={};selB=null;t=480;seen=new Set();firstRun=true;render();go('decisiones')});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)});
+$('#toastB').addEventListener('click',()=>{$('#toast').classList.remove('on');go('decisiones')});
+$('#scr').addEventListener('click',e=>{
+ const y=e.target.closest('button[data-id]');if(y){dec[y.dataset.id]={at:t,yes:y.dataset.y==='1'};render();return}
+ const pb=e.target.closest('[data-blk]');if(pb){if(view==='servicio'){selB=+pb.dataset.blk;renderBlocks(W(t))}else go('servicio',+pb.dataset.blk);return}
+ const rm=e.target.closest('[data-rem]');if(rm){remind[rm.dataset.rem]=t;renderCodes();return}
+ const po=e.target.closest('[data-po]');if(po){pOpen[po.dataset.po]=!pOpen[po.dataset.po];renderAgent();return}
+ const o=e.target.closest('[data-open]');if(o){open[o.dataset.open]=!open[o.dataset.open];renderAgent();return}
+ const kf=e.target.closest('[data-kf]');if(kf){kF=kf.dataset.kf;renderKpis();return}
+ const k=e.target.closest('[data-k]');if(k){kOpen[k.dataset.k]=!kOpen[k.dataset.k];renderKpis();return}
+});
+const ro=new ResizeObserver(renderChart);ro.observe(svg);$('#occ').addEventListener('toggle',renderChart);
+render();
+}
+
+</script>
+</body>
+</html>
