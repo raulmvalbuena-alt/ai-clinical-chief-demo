@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6ebf1,#070d17);--app:light-dark(#f4f6f9,#0f1724);--panel:light-dark(#ffffff,#172233);--ink:light-dark(#14233a,#e6edf5);--mute:light-dark(#5d6b7e,#93a3b8);--line:light-dark(#e1e7ee,#26344a);--navy:#0f2a4a;--brand:light-dark(#0b7f80,#2bb3b1);--red:light-dark(#c8312a,#ef5b50);--amb:light-dark(#b86e00,#e6a23c);--grn:light-dark(#1e8a5a,#45bf86);--dark:#0f2a4a;--code:light-dark(#6b3fa0,#b08ae6)}
+:root{color-scheme:light dark;--bg:light-dark(#e6ebf1,#070d17);--app:light-dark(#f4f6f9,#0f1724);--panel:light-dark(#ffffff,#172233);--ink:light-dark(#14233a,#e6edf5);--mute:light-dark(#5d6b7e,#93a3b8);--line:light-dark(#e1e7ee,#26344a);--navy:#0f2a4a;--brand:light-dark(#0b7f80,#2bb3b1);--red:light-dark(#c8312a,#ef5b50);--amb:light-dark(#b86e00,#e6a23c);--grn:light-dark(#1e8a5a,#45bf86);--dark:#0f2a4a;--code:light-dark(#6b3fa0,#b08ae6);--paper:light-dark(#fffafa,#1d1416);--grid:light-dark(#f3b9b9,#5a2a2e);--ecg:light-dark(#1a1a1a,#f2f2f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -118,6 +118,22 @@ button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .cst{font-size:12px;color:var(--mute);margin:0 0 6px}.cst b{color:var(--ink)}.cst.ok{color:var(--grn);font-weight:600}
 .hit{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.hit span{font-size:12px;border-radius:10px;padding:2px 8px;border:1px solid var(--line)}
 .hit .d{color:var(--grn)}.hit .l{color:var(--red);font-weight:600}.hit .p{color:var(--ink)}
+.cacts{flex-wrap:wrap}.cacts button{flex:1 1 auto}
+.sheet{position:absolute;inset:0;z-index:8;display:none}.sheet.on{display:block}
+.sbg{position:absolute;inset:0;background:rgba(15,42,74,.45)}
+.sbox{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--panel);border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,42,74,.25)}
+.sh2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.sh2 h3{font-size:16px;margin:6px 0 4px}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);color:var(--mute);flex:none}
+.sbox .sig{font-size:13px;margin:0 0 8px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin-bottom:10px}
+.vit span{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:10.5px;color:var(--mute)}
+.vit b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ecgw{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.eh{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}.eh b{color:var(--ink)}
+.ecgs{overflow-x:auto;background:var(--paper)}
+.ecg{display:block;width:100%;height:auto}
+.lec{font-size:12px;margin:0;padding:8px 10px;color:var(--mute)}.lec b{color:var(--ink)}
+.sacts button{flex:1;min-height:46px}
 .cnote{font-size:11px;color:var(--mute);margin:-2px 2px 10px}
 .tl .tt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .tl .ti{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -234,7 +250,7 @@ details p{margin:0 0 6px}
  <summary>Cómo funciona esta simulación</summary>
  <div class="card">
   <p>Los pacientes ficticios llegan según la curva de un miércoles medio, con un pico de 11 a 14 h. Se fuerzan varias incidencias: retraso de laboratorio desde las 11:30, interconsultas lentas de Traumatología y Cirugía por la tarde, bloqueo de camas desde las 13:00 y cola en la sala de tratamiento de 17 a 20:30 h.</p>
-  <p>Línea clínica (fase 2): durante el día aparecen posibles Código Sepsis, Ictus e IAM. El agente solo sugiere valorar al médico responsable; la activación la decide el médico (en la simulación, uno de ellos se descarta). Si en 10 min nadie lo ha valorado, te llega para que lo recuerdes.</p>
+  <p>Línea clínica (fase 2): durante el día aparecen posibles Código Sepsis, Ictus e IAM. El agente solo sugiere valorar al médico responsable; la activación la decide el médico (en la simulación, uno de ellos se descarta). Puedes ver el ECG y las constantes, valorarlo tú (activar o descartar) o, con el código activado, lanzar el apoyo logístico (antibiótico prioritario, preaviso de TAC y teleictus, hemodinámica o traslado), que acelera los hitos en la simulación. Si en 10 min nadie lo ha valorado, te llega para que lo recuerdes.</p>
   <p>El parte sale a las 8, 15 y 22 h, y uno extra si la saturación llega al nivel 2. Si apruebas una propuesta, su efecto se aplica desde ese minuto y, una hora después, el agente mide el cambio.</p>
  </div>
 </details>
@@ -254,6 +270,7 @@ nav button.on svg{stroke:var(--brand)}
 .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:600 11px/18px Inter;padding:0 5px;display:none}
 .badge.on{display:block}
 </style>
+<div class="sheet" id="sheet" aria-hidden="true"><div class="sbg" data-close></div><div class="sbox" role="dialog" aria-label="Detalle del código" id="sbody"></div></div>
 <div class="toast" id="toast" role="status"><span class="tlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b8f90"/><path d="M22.6 9.4A9.3 9.3 0 1 0 22.6 22.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M7.5 16h4.2l2.1-4.2 3.2 8.4 2.1-4.2h3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.2" cy="16" r="2.3" fill="#8ff0e4"/></svg></span><span id="toastT"></span><button id="toastB">Ver</button></div>
 <nav id="nav">
  <button data-v="decisiones" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Decisiones<span class="badge" id="bAg"></span></button>
@@ -320,7 +337,14 @@ function build(S){
    else if(code==='ICTUS'){det=ti+1+r1*3;H=[{n:'TAC craneal',tg:a+25,dn:a+14+r3*18},{n:'Decisión de reperfusión',tg:a+60,dn:a+40+r1*30}]}
    else{const ecg=a+4+r3*9;det=ecg+1;H=[{n:'ECG',tg:a+10,dn:ecg},{n:'Reperfusión o traslado',tg:a+120,dn:a+75+r1*60}]}
    const sig=code==='SEPSIS'?`Motivo: fiebre y malestar general · FC ${100+Math.round(r1*25)} · FR ${22+Math.round(r2*6)} · TAS ${88+Math.round(r3*12)} · qSOFA 2`:code==='ICTUS'?`Motivo: pérdida de fuerza y dificultad para hablar · inicio hace ${40+Math.round(r1*80)} min · glucemia ${95+Math.round(r2*40)}`:`Motivo: dolor torácico opresivo · lectura automática del ECG: posible elevación del ST en ${r2<.5?'V2-V4':'II, III y aVF'}`;
-   cd={code,det,dc:det+3+r2*11,act:!fp,H,sig}}
+   let dcv=det+3+r2*11,act=!fp,by='médico';const ov=S.cv&&S.cv[b.id];
+   if(ov&&ov.at<dcv){dcv=ov.at;act=ov.act;by='jefe'}
+   const sp=S.cs&&S.cs[b.id];
+   if(sp!=null&&act){const at=Math.max(sp,dcv);
+    if(code==='SEPSIS')H[0].dn=Math.min(H[0].dn,Math.max(at+8,det+15));
+    else if(code==='ICTUS'){H[0].dn=Math.min(H[0].dn,Math.max(at+6,a+12));H[1].dn=Math.min(H[1].dn,Math.max(at+25,H[0].dn+15))}
+    else H[1].dn=Math.min(H[1].dn,Math.max(at+45,a+60))}
+   cd={code,det,dc:dcv,act,by,H,sig,ecg:code==='IAM'?(r2<.5?'ANT':'INF'):(code==='SEPSIS'?'TAQ':'SIN')}}
   P.push({id:b.id,box:lvl===1?'BOX 103 · PCR':lvl<=3?'BOX '+[101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118][Math.floor(u[25]*16)]:dig?'CONS_DIG':'CONS_0'+(1+Math.floor(u[25]*4)),dig,sillon:'SILLÓN 0'+(1+Math.floor(u[24]*5)),triRoom:'TRIAGE_0'+(1+Math.floor(u[3]*2)),
    arr:a,lvl,priv:u[1]<.38,nuevo:u[2]<.42,ti,att,tests,lab,img,triReq,labReq,ext,labDone,imgReq,imgDone,res,rev,ic,spec,icReq,icDone,
    ing,dec,camaAt,tto,ttoType,ttoStart,ttoDone,alta,exit,reing:!ing&&u[14]>.965,cd});
@@ -431,7 +455,8 @@ let t=480,playing=false,speed=1,timer=null,view='decisiones',kF='bad';
 let dec={},open={},kOpen={},bOpen={};
 let P=[],flagsKey='',F=[],seen=new Set(),firstRun=true;
 
-function flags(){const S={};for(const[id,d]of Object.entries(dec))if(d.yes&&d.at<=t&&MSGS[id]&&MSGS[id].key)S[MSGS[id].key]=d.at;return S}
+let cval={},csup={};
+function flags(){const S={};const cv={},cs={};for(const[k,v]of Object.entries(cval))if(v.at<=t)cv[k]=v;for(const[k,v]of Object.entries(csup))if(v<=t)cs[k]=v;S.cv=cv;S.cs=cs;for(const[id,d]of Object.entries(dec))if(d.yes&&d.at<=t&&MSGS[id]&&MSGS[id].key)S[MSGS[id].key]=d.at;return S}
 function ensure(){const S=flags(),k=JSON.stringify(S);if(k!==flagsKey){flagsKey=k;P=build(S)}}
 const W=tt=>allWaits(P,tt);
 const over=(tt,keys)=>W(tt).filter(x=>x.over&&keys.includes(x.w.k));
@@ -506,8 +531,9 @@ function feedAt(tt){
  }
  for(const p of P){const c=p.cd;if(!c)continue;const n=CN[c.code];
   if(c.det<=tt)out.push({id:'cd-'+p.id,at:Math.ceil(c.det),type:'code',title:`Posible Código ${n} · ${p.id}`,sum:c.sig,body:`<p>Sugerido al médico responsable (${p.box}). El agente no diagnostica: activar el código es decisión del médico.</p>`});
-  if(c.dc<=tt)out.push({id:'cdd-'+p.id,at:Math.ceil(c.dc),type:c.act?'ok':'info',title:c.act?`Código ${n} activado por el médico · ${p.id}`:`Sugerencia de Código ${n} descartada por el médico · ${p.id}`,sum:c.act?'El agente cronometra los hitos del código.':'Queda registrada para revisar la calidad de las alertas.',body:''});
+  if(c.dc<=tt)out.push({id:'cdd-'+p.id,at:Math.ceil(c.dc),type:c.act?'ok':'info',title:c.by==='jefe'?(c.act?`Activaste el Código ${n} · ${p.id}`:`Descartaste la sugerencia de Código ${n} · ${p.id}`):(c.act?`Código ${n} activado por el médico · ${p.id}`:`Sugerencia de Código ${n} descartada por el médico · ${p.id}`),sum:c.act?'El agente cronometra los hitos del código.':'Queda registrada para revisar la calidad de las alertas.',body:''});
   if(c.act)c.H.forEach((h,i)=>{if(h.dn>h.tg){const at=Math.ceil(Math.max(h.tg,c.dc)+1);if(at<=tt)out.push({id:'cdl-'+p.id+i,at,type:'info',title:`Código ${n} · ${h.n} fuera de plazo`,sum:`${p.id} · objetivo ${hhmm(h.tg)}. El agente se lo ha recordado al médico responsable.`,body:''})}})}
+ for(const[pid,at]of Object.entries(csup))if(at<=tt){const p=P.find(x=>x.id===pid);if(p&&p.cd)out.push({id:'cds-'+pid,at:Math.ceil(at),type:'ok',title:`Apoyo al Código ${CN[p.cd.code]} · ${pid}`,sum:SUP[p.cd.code][1],body:''})}
  out.sort((a,b)=>a.at-b.at);
  return out;
 }
@@ -517,16 +543,54 @@ const CN={SEPSIS:'Sepsis',ICTUS:'Ictus',IAM:'IAM'};
 let remind={};
 const cEnd=c=>c.act?Math.max(c.dc,...c.H.map(h=>h.dn)):c.dc;
 const codesVis=tt=>P.filter(p=>p.cd&&p.cd.det<=tt&&tt<cEnd(p.cd)+20).sort((a,b)=>b.cd.det-a.cd.det);
-function codeCard(p,tt){const c=p.cd,pend=tt<c.dc;let st;
- if(pend)st=`<p class="cst">Sugerido al médico responsable a las ${hhmm(c.det)} · <b>pendiente de valoración (${Math.round(tt-c.det)} min)</b></p>`;
- else if(!c.act)st=`<p class="cst">El médico lo valoró y descartó el código a las ${hhmm(c.dc)}.</p>`;
- else st=`<p class="cst">El médico activó el código a las ${hhmm(c.dc)}.</p><div class="hit">${c.H.map(h=>{const done=h.dn<=tt,late=done?h.dn>h.tg:tt>h.tg;return`<span class="${late?'l':done?'d':'p'}">${done?'✓':late?'!':'⏱'} ${h.n} ${done?hhmm(h.dn)+(late?' (tarde)':''):(late?'fuera de plazo':'en '+Math.round(h.tg-tt)+' min')}</span>`}).join('')}</div>`;
- const btn=pend&&tt-c.det>10?(remind[p.id]!=null?`<p class="cst ok">Recordatorio enviado al médico a las ${hhmm(remind[p.id])} (simulado)</p>`:`<p class="cst">Más de 10 min sin valorar: te llega a ti.</p><div class="acts"><button class="yes" data-rem="${p.id}">Recordar al médico</button></div>`):'';
+const SUP={SEPSIS:['Priorizar antibiótico con enfermería del box','Mensaje a enfermería del box: antibiótico prioritario y hemocultivos listos (simulado).'],
+ ICTUS:['Preavisar TAC y teleictus','Preaviso enviado a Radiología (TAC libre) y a neurología de guardia / teleictus (simulado).'],
+ IAM:['Coordinar hemodinámica o traslado','Aviso a hemodinámica de referencia y al SEM para el traslado (simulado).']};
+function codeCard(p,tt){const c=p.cd,pend=tt<c.dc;let st,btn='';
+ const ecgB=`<button class="no" data-ecg="${p.id}">${c.code==='IAM'?'Ver ECG':'Ver ECG y constantes'}</button>`;
+ if(pend){st=`<p class="cst">Sugerido al médico responsable a las ${hhmm(c.det)} · <b>pendiente de valoración (${Math.round(tt-c.det)} min)</b></p>`;
+  const rem=tt-c.det>10?(remind[p.id]!=null?`<p class="cst ok">Recordatorio enviado al médico a las ${hhmm(remind[p.id])} (simulado)</p>`:`<button class="no" data-rem="${p.id}">Recordar al médico</button>`):'';
+  btn=`<div class="acts cacts"><button class="yes" data-val="${p.id}">Valorar yo</button>${ecgB}${rem.startsWith('<button')?rem:''}</div>${rem.startsWith('<p')?rem:''}`}
+ else if(!c.act){st=`<p class="cst">${c.by==='jefe'?'Lo valoraste y descartaste':'El médico lo valoró y descartó'} el código a las ${hhmm(c.dc)}.</p>`;btn=`<div class="acts cacts">${ecgB}</div>`}
+ else{st=`<p class="cst">${c.by==='jefe'?'Activaste':'El médico activó'} el código a las ${hhmm(c.dc)}.</p><div class="hit">${c.H.map(h=>{const done=h.dn<=tt,late=done?h.dn>h.tg:tt>h.tg;return`<span class="${late?'l':done?'d':'p'}">${done?'✓':late?'!':'⏱'} ${h.n} ${done?hhmm(h.dn)+(late?' (tarde)':''):(late?'fuera de plazo':'en '+Math.round(h.tg-tt)+' min')}</span>`}).join('')}</div>`;
+  const open=c.H.some(h=>h.dn>tt);
+  const sup=csup[p.id]!=null?`<p class="cst ok">${SUP[c.code][1].replace(' (simulado).','')} · ${hhmm(csup[p.id])} (simulado)</p>`:'';
+  btn=`<div class="acts cacts">${open&&csup[p.id]==null?`<button class="yes" data-sup="${p.id}">${SUP[c.code][0]}</button>`:''}${ecgB}</div>${sup}`}
  return`<article class="cd ${pend?'pend':c.act?'act':'dis'}"><div class="h"><span class="cp">${pend?'Posible ':''}Código ${CN[c.code]}</span><span>${hhmm(c.det)}</span></div><h3>${esc(p.id)} · ${esc(p.box)} · N${p.lvl}</h3><p class="sig">${c.sig}</p>${st}${btn}</article>`}
+
+/* ---- ECG simulado ---- */
+const LEADS={I:[.1,-.05,.8,-.15,.25],II:[.15,-.08,1.1,-.2,.3],III:[.06,-.05,.4,-.2,.1],aVR:[-.1,0,.2,-.75,-.25],aVL:[.05,-.05,.5,-.2,.15],aVF:[.1,-.06,.8,-.2,.2],
+ V1:[.08,0,.25,-1,.1],V2:[.08,0,.45,-1.2,.35],V3:[.08,0,.8,-.8,.35],V4:[.1,-.05,1.3,-.45,.35],V5:[.1,-.06,1.4,-.3,.3],V6:[.1,-.06,1.1,-.2,.25]};
+const STD={ANT:{V1:.15,V2:.35,V3:.4,V4:.3,V5:.1,II:-.1,III:-.12,aVF:-.1},INF:{II:.28,III:.35,aVF:.3,aVL:-.2,I:-.1,V2:-.1}};
+function ecgSVG(type){const hr=type==='TAQ'?118:84,rr=60/hr,st=STD[type]||{};
+ const g=(x,m,w)=>Math.exp(-((x-m)**2)/(2*w*w));
+ const beat=(x,L,e)=>{const[pa,q,r,sv,ta]=L;const sto=e*(x>.255&&x<.47?1:(x>.24&&x<=.255?(x-.24)/.015:(x>=.47&&x<.52?1-(x-.47)/.05:0)));
+  return pa*g(x,.1,.022)+q*g(x,.2,.008)+r*g(x,.222,.011)+sv*g(x,.245,.011)+sto+(ta+(e>0?e*.8:e*.5))*g(x,.42,.045)};
+ const trace=(name,x0,y0,dur,off)=>{const L=LEADS[name],e=st[name]||0;let d='';for(let i=0;i<=dur*250;i++){const tt=i/250+off,x=((tt%rr)+rr)%rr;const v=beat(x,L,e)+(type==='TAQ'?.02*Math.sin(tt*9):0);d+=(i?'L':'M')+(x0+i/10).toFixed(2)+' '+(y0-v*10).toFixed(2)}return`<path d="${d}" fill="none" stroke="var(--ecg)" stroke-width=".32" stroke-linejoin="round"/><text x="${x0+1.5}" y="${y0-8.5}" font-size="3" fill="var(--ink)">${name}</text>`};
+ const W=125,H=178;let grid='';for(let x=0;x<=W;x++)grid+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--grid)" stroke-width="${x%5?.06:.18}"/>`;for(let y=0;y<=H;y++)grid+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--grid)" stroke-width="${y%5?.06:.18}"/>`;
+ const cols=[['I','II','III','aVR','aVL','aVF'],['V1','V2','V3','V4','V5','V6']];let tr='';
+ cols.forEach((c,ci)=>c.forEach((n,ri)=>{tr+=trace(n,ci*62.5,16+ri*24,2.5,ci*2.5)}));
+ tr+=`<line x1="62.5" y1="4" x2="62.5" y2="146" stroke="var(--ecg)" stroke-width=".25" stroke-dasharray="1 1"/>`;
+ tr+=trace('II',0,162,5,0).replace('>II<','>II · tira de ritmo<');
+ return`<svg viewBox="0 0 ${W} ${H}" class="ecg" role="img" aria-label="ECG de 12 derivaciones simulado">${grid}${tr}</svg>`}
+function vitals(p){const c=p.cd;const m=c.sig.match(/FC (\d+)/),fr=c.sig.match(/FR (\d+)/),ta=c.sig.match(/TAS (\d+)/);
+ if(c.code==='SEPSIS')return`<div class="vit"><span><b>${m?m[1]:'—'}</b>FC lpm</span><span><b>${fr?fr[1]:'—'}</b>FR rpm</span><span><b>${ta?ta[1]:'—'}</b>TAS mmHg</span><span><b>38,7</b>T ºC</span><span><b>2</b>qSOFA</span></div>`;
+ if(c.code==='ICTUS')return`<div class="vit"><span><b>${c.sig.match(/glucemia (\d+)/)[1]}</b>Glucemia</span><span><b>162</b>TAS mmHg</span><span><b>${c.sig.match(/hace (\d+)/)[1]}'</b>Desde inicio</span><span><b>78</b>FC lpm</span></div>`;
+ return`<div class="vit"><span><b>84</b>FC lpm</span><span><b>138</b>TAS mmHg</span><span><b>96%</b>SatO₂</span><span><b>7/10</b>Dolor</span></div>`}
+function openSheet(pid,mode){stop();const p=P.find(x=>x.id===pid);if(!p)return;const c=p.cd,n=CN[c.code],pend=t<c.dc;
+ const read=c.ecg==='ANT'?'posible elevación del ST en V2-V4 con descenso recíproco en cara inferior':c.ecg==='INF'?'posible elevación del ST en II, III y aVF con descenso recíproco en aVL':c.ecg==='TAQ'?'taquicardia sinusal, sin alteraciones agudas del ST':'ritmo sinusal, sin alteraciones agudas del ST';
+ let h=`<div class="sh2"><div><span class="cp">${pend?'Posible ':''}Código ${n}</span><h3>${esc(p.id)} · ${esc(p.box)} · N${p.lvl}</h3></div><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <p class="sig">${c.sig}</p>${vitals(p)}
+  <div class="ecgw"><div class="eh"><b>ECG 12 derivaciones</b><span>simulado · 25 mm/s · 10 mm/mV</span></div><div class="ecgs">${ecgSVG(c.ecg)}</div>
+  <p class="lec"><b>Lectura automática:</b> ${read}. Es orientativa: la interpretación es del médico.</p></div>`;
+ if(mode==='val'&&pend)h+=`<p class="cnote">El agente solo sugiere. Si lo valoras tú, la decisión es tuya y queda registrada.</p><div class="acts sacts"><button class="yes" data-dec="${p.id}" data-a="1">Activar Código ${n}</button><button class="no" data-dec="${p.id}" data-a="0">Descartar sugerencia</button></div>`;
+ else if(pend)h+=`<div class="acts sacts"><button class="yes" data-val="${p.id}">Valorar yo</button></div>`;
+ $('#sbody').innerHTML=h;$('#sheet').classList.add('on');$('#sheet').setAttribute('aria-hidden','false')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').setAttribute('aria-hidden','true')}
 function renderCodes(){const L=codesVis(t);
- $('#codes').innerHTML=L.length?`<div class="sec"><span>Códigos · prioridad</span><span>${L.length}</span></div><p class="cnote">El agente sugiere valorar; no diagnostica. Activar el código es decisión del médico.</p>`+L.map(p=>codeCard(p,t)).join(''):'';
+ $('#codes').innerHTML=L.length?`<div class="sec"><span>Códigos · prioridad</span><span>${L.length}</span></div><p class="cnote">El agente sugiere valorar; no diagnostica. Activar el código es decisión del médico: del responsable o tuya si lo valoras.</p>`+L.map(p=>codeCard(p,t)).join(''):'';
  $('#scodes').innerHTML=L.length?`<div class="sec"><span>Códigos en curso</span></div><div class="pl">`+L.map(p=>{const c=p.cd,pend=t<c.dc;let nx;
-  if(pend)nx='Sugerido · pendiente de valoración médica';else if(!c.act)nx='Descartado por el médico';else{const h=c.H.find(h=>h.dn>t);nx=h?(t>h.tg?`<span class="x2">${h.n}: fuera de plazo</span>`:`Siguiente: ${h.n} en ${Math.round(h.tg-t)} min`):'Hitos completados ✓'}
+  if(pend)nx='Sugerido · pendiente de valoración médica';else if(!c.act)nx='Descartado'+(c.by==='jefe'?' por ti':' por el médico');else{const h=c.H.find(h=>h.dn>t);nx=h?(t>h.tg?`<span class="x2">${h.n}: fuera de plazo</span>`:`Siguiente: ${h.n} en ${Math.round(h.tg-t)} min`):'Hitos completados ✓'}
   return`<div class="pt"><span class="id"><span class="cp2">${CN[c.code]}</span> ${esc(p.id)} <small>· ${esc(p.box)}</small></span><span class="tm">${hhmm(c.det)}</span><span class="wh">${nx}</span></div>`}).join('')+'</div>':'';}
 let pOpen={};
 function renderAgent(){
@@ -634,6 +698,8 @@ function toast(f){$('#toastT').innerHTML=`<b>${esc(f.title)}</b>${TYPE[f.type]} 
 function render(){
  for(const[id,d]of Object.entries(dec))if(d.at>t)delete dec[id];
  for(const k in remind)if(remind[k]>t)delete remind[k];
+ for(const k in cval)if(cval[k].at>t)delete cval[k];
+ for(const k in csup)if(csup[k]>t)delete csup[k];
  ensure();F=feedAt(t);ensure();
  $('#clock').textContent=hhmm(t);$('#slider').value=t;
  const fresh=F.filter(f=>!seen.has(f.id));fresh.forEach(f=>seen.add(f.id));
@@ -662,18 +728,26 @@ $('#speed').addEventListener('click',()=>{speed=speed===1?4:speed===4?12:1;$('#s
 $('#slider').addEventListener('input',e=>{stop();const to=+e.target.value;
  if(to>t){while(t<to){t++;ensure();const nf=feedAt(t).find(f=>!seen.has(f.id)&&((f.ok&&!dec[f.id])||(f.type==='parte'&&f.at>480)||f.type==='code'));if(nf)break}}else{t=to;seen=new Set(F.filter(f=>f.at<=to).map(f=>f.id))}
  if(render())go('decisiones')});
-$('#reset').addEventListener('click',()=>{stop();dec={};remind={};open={};bOpen={};pOpen={};selB=null;t=480;seen=new Set();firstRun=true;render();go('decisiones')});
+$('#reset').addEventListener('click',()=>{stop();closeSheet();dec={};remind={};cval={};csup={};open={};bOpen={};pOpen={};selB=null;t=480;seen=new Set();firstRun=true;render();go('decisiones')});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)});
 $('#toastB').addEventListener('click',()=>{$('#toast').classList.remove('on');go('decisiones')});
 $('#scr').addEventListener('click',e=>{
  const y=e.target.closest('button[data-id]');if(y){dec[y.dataset.id]={at:t,yes:y.dataset.y==='1'};render();return}
  const pb=e.target.closest('[data-blk]');if(pb){if(view==='servicio'){selB=+pb.dataset.blk;renderBlocks(W(t))}else go('servicio',+pb.dataset.blk);return}
+ const ev=e.target.closest('[data-ecg]');if(ev){openSheet(ev.dataset.ecg,'ecg');return}
+ const vv=e.target.closest('[data-val]');if(vv){openSheet(vv.dataset.val,'val');return}
+ const sp=e.target.closest('[data-sup]');if(sp){csup[sp.dataset.sup]=t;render();return}
  const rm=e.target.closest('[data-rem]');if(rm){remind[rm.dataset.rem]=t;renderCodes();return}
  const po=e.target.closest('[data-po]');if(po){pOpen[po.dataset.po]=!pOpen[po.dataset.po];renderAgent();return}
  const o=e.target.closest('[data-open]');if(o){open[o.dataset.open]=!open[o.dataset.open];renderAgent();return}
  const kf=e.target.closest('[data-kf]');if(kf){kF=kf.dataset.kf;renderKpis();return}
  const k=e.target.closest('[data-k]');if(k){kOpen[k.dataset.k]=!kOpen[k.dataset.k];renderKpis();return}
 });
+$('#sheet').addEventListener('click',e=>{
+ if(e.target.closest('[data-close]')){closeSheet();return}
+ const vv=e.target.closest('[data-val]');if(vv){openSheet(vv.dataset.val,'val');return}
+ const d=e.target.closest('[data-dec]');if(d){cval[d.dataset.dec]={at:t,act:d.dataset.a==='1'};closeSheet();render();return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const ro=new ResizeObserver(renderChart);ro.observe(svg);$('#occ').addEventListener('toggle',renderChart);
 render();
 }
